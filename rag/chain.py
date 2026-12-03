@@ -1,4 +1,5 @@
 """Retrieval chain with follow-up handling and page sources."""
+import re
 from functools import lru_cache
 
 from langchain_core.documents import Document
@@ -32,10 +33,21 @@ def condense(history: list[tuple[str, str]], question: str) -> str:
 
 
 def format_context(docs: list[Document]) -> str:
-    """Join chunks, each prefixed with its file and page."""
+    """Join chunks, each prefixed with its number, file and page."""
     return "\n\n".join(
-        f"[{d.metadata['source']}, p.{d.metadata['page']}]\n{d.page_content}" for d in docs
+        f"[Chunk {n}: {d.metadata['source']}, p.{d.metadata['page']}]\n{d.page_content}"
+        for n, d in enumerate(docs, start=1)
     )
+
+
+def split_citations(reply: str, docs: list[Document]) -> tuple[str, list[Document]]:
+    """Strip the closing CHUNKS line and return the answer and the chunks it cites."""
+    match = re.search(r"\n\s*CHUNKS:([\d ,]*)$", reply)
+    if not match:
+        return reply, []
+    numbers = dict.fromkeys(int(n) for n in re.findall(r"\d+", match.group(1)))
+    cited = [docs[n - 1] for n in numbers if 0 < n <= len(docs)]
+    return reply[: match.start()].strip(), cited[: config.MAX_SOURCE_CHUNKS]
 
 
 def unique_sources(docs: list[Document]) -> list[dict]:
@@ -52,6 +64,7 @@ def ask(question: str, history: list[tuple[str, str]]) -> dict:
     standalone = condense(history, question)
     docs = store.get_retriever().invoke(standalone)
     chain = ANSWER_PROMPT | get_llm() | StrOutputParser()
-    answer = chain.invoke({"context": format_context(docs), "question": standalone}).strip()
-    sources = [] if config.NOT_FOUND in answer else unique_sources(docs)
+    reply = chain.invoke({"context": format_context(docs), "question": standalone}).strip()
+    answer, cited = split_citations(reply, docs)
+    sources = [] if config.NOT_FOUND in answer else unique_sources(cited)
     return {"answer": answer, "sources": sources, "standalone_question": standalone}
