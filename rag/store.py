@@ -44,6 +44,12 @@ def add_documents(docs: list[Document]) -> int:
     return len(new_docs)
 
 
+def list_sources() -> list[str]:
+    """Return the names of the indexed files, sorted."""
+    metadatas = _get_store().get(include=["metadatas"])["metadatas"]
+    return sorted({metadata["source"] for metadata in metadatas})
+
+
 def get_retriever(k: int = config.TOP_K) -> VectorStoreRetriever:
     """Return a top-k similarity-search retriever."""
     return _get_store().as_retriever(search_type="similarity", search_kwargs={"k": k})
