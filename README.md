@@ -1,11 +1,27 @@
 # DocuMind
 
+![Python](https://img.shields.io/badge/Python-3.10--3.12-3776AB?logo=python&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-LCEL-1C3C3C?logo=langchain&logoColor=white)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-vector%20store-F59E0B)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-embeddings-FFD21E?logo=huggingface&logoColor=black)
+![Gemini](https://img.shields.io/badge/Google-Gemini-8E75B2?logo=googlegemini&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?logo=streamlit&logoColor=white)
+![pytest](https://img.shields.io/badge/tested%20with-pytest-0A9EDC?logo=pytest&logoColor=white)
+
 Upload one or more PDFs and ask questions about them in plain English.
 
 - Answers come only from the PDF content.
 - Answers show the file and page numbers that support them.
 - If the PDFs do not contain the answer, it replies `Not found in the document.`
 - Follow-up questions such as "What about its price?" work.
+
+## Demo
+
+![Uploading a PDF and asking three questions](docs/demo.gif)
+
+An answer with its source page, a follow-up question and a question the PDF cannot answer:
+
+![DocuMind chat with page sources](docs/screenshot.png)
 
 ## Architecture
 
