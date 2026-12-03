@@ -3,14 +3,9 @@
 Upload one or more PDFs and ask questions about them in plain English.
 
 - Answers come only from the PDF content.
-- Every answer shows the file and page numbers retrieved for it.
+- Answers show the file and page numbers that support them.
 - If the PDFs do not contain the answer, it replies `Not found in the document.`
 - Follow-up questions such as "What about its price?" work.
-
-## Demo
-
-> _Placeholder: add a 20–30 second GIF of the full flow, plus screenshots of an answer with sources,
-> a "Not found" reply and a follow-up question._
 
 ## Architecture
 
@@ -78,14 +73,16 @@ Run the tests with `pytest -q`. The tests that call Gemini are skipped if `GOOGL
 3. **Condense** (`rag/chain.py`): with chat history, a follow-up is rewritten as a standalone question.
 4. **Retrieve**: the 4 chunks most similar to the question are fetched.
 5. **Answer** (`rag/prompts.py`): Gemini answers from those chunks only.
-6. **Cite**: page numbers come from chunk metadata, not from the model. A "not found" reply has none.
+6. **Cite** (`rag/chain.py`): Gemini reports which chunks it used, and at most two of them become
+   sources. Page numbers come from chunk metadata. A "not found" reply has none.
 
 Settings live in `rag/config.py`.
 
 ## Limitations
 
 - Scanned (image-only) PDFs are not supported because there is no OCR.
-- Sources list every page among the retrieved chunks, so some may not have contributed to the answer.
+- Sources rely on the model reporting the chunks it used. They are capped at two, and none are shown
+  if it reports none.
 - Files are identified by name. To replace a file with a new version of the same name, use
   **Reset documents** first.
 - Only the top 4 chunks are used, so "summarise the whole document" questions give partial answers.
@@ -98,6 +95,6 @@ Settings live in `rag/config.py`.
 
 - OCR for scanned PDFs.
 - Remove single files from the index.
-- Cite only the chunks the answer used, with highlighted snippets.
+- Show highlighted snippets from the cited chunks.
 - Separate document collections per user.
 - Streaming answers.
